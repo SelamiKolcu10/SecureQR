@@ -1,0 +1,136 @@
+﻿
+[1m[96m
+============================================================
+  Guvenli QR Kod ile Kimlik Dogrulama Sistemi
+  Data Security Projesi -- Konu 9
+  Test Senaryolari (10 Normal + 4 Saldiri = 14 Total)
+============================================================
+[0m
+
+[1m[94mÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ[0m
+[1m  Ô£à NORMAL TEST SENARYOLARI (10 Senaryo)[0m
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+  [1mSenaryo 1: Ge├ğerli Token Do─şrulama[0m
+  [96mÔä╣  Token: eyJhbGciOiJITUFDLVNIQTI1NiIsIn...[0m
+  [96mÔä╣  JTI: 9c5cd3c4-a521-4c6a-b...[0m
+  [92mÔ£à Ge├ğerli token ba┼şar─▒yla do─şruland─▒[0m
+  [96mÔä╣  Neden: SUCCESS[0m
+
+  [1mSenaryo 2: Farkl─▒ Kullan─▒c─▒ Token ├£retimi[0m
+  [96mÔä╣  Bob   token: eyJhbGciOiJITUFDLVNIQTI1N...[0m
+  [96mÔä╣  Charlie token: eyJhbGciOiJITUFDLVNIQTI1N...[0m
+  [92mÔ£à Farkl─▒ kullan─▒c─▒lar farkl─▒ token al─▒r[0m
+  [96mÔä╣  Bob ve Charlie'nin tokenleri birbirinden farkl─▒[0m
+
+  [1mSenaryo 3: HMAC-SHA256 ─░mzas─▒n─▒n Do─şrulu─şu[0m
+  [96mÔä╣  ├£retilen imza: PCFkjJBcNGwgk4ychcUx...[0m
+  [96mÔä╣  Beklenen imza: PCFkjJBcNGwgk4ychcUx...[0m
+  [92mÔ£à HMAC-SHA256 imzas─▒ manuel hesapla e┼şle┼şiyor[0m
+  [96mÔä╣  Token imzas─▒ SECRET_KEY ile do─şru ┼şekilde hesaplanm─▒┼ş[0m
+
+  [1mSenaryo 4: TTL De─şerinin Do─şrulu─şu[0m
+  [96mÔä╣  TTL: 90sn[0m
+  [96mÔä╣  expires_at: 1780658464[0m
+  [96mÔä╣  Beklenen aral─▒k: [1780658464, 1780658464][0m
+  [92mÔ£à Token sona erme zaman─▒ do─şru hesapland─▒[0m
+  [96mÔä╣  expires_at = iat + 90[0m
+
+  [1mSenaryo 5: JTI (Nonce) Benzersizli─şi[0m
+  [96mÔä╣  10 token ├╝retildi[0m
+  [96mÔä╣  Benzersiz JTI say─▒s─▒: 10[0m
+  [92mÔ£à 10 ayr─▒ token i├ğin 10 benzersiz JTI ├╝retildi[0m
+  [96mÔä╣  UUID4 tabanl─▒ JTI ├ğak─▒┼şma yok[0m
+
+  [1mSenaryo 6: ├çoklu Kullan─▒c─▒ E┼ş Zamanl─▒ Do─şrulama[0m
+  [96mÔä╣  Alice  do─şrulama: SUCCESS[0m
+  [96mÔä╣  Diana  do─şrulama: SUCCESS[0m
+  [92mÔ£à Alice ve Diana e┼ş zamanl─▒ olarak do─şruland─▒[0m
+  [96mÔä╣  ├çoklu kullan─▒c─▒ tokenlar─▒ birbirini etkilemez[0m
+
+  [1mSenaryo 7: QR'da Plain-Text Kullan─▒c─▒ Ad─▒ Yok[0m
+  [96mÔä╣  Token'da 'alice' var m─▒: False[0m
+  [96mÔä╣  Token'da email (@) var m─▒: False[0m
+  [92mÔ£à Token i├ğinde plain-text kullan─▒c─▒ bilgisi YOK[0m
+  [96mÔä╣  Yaln─▒zca SHA-256 hash ve HMAC imzas─▒ i├ğeriyor[0m
+
+  [1mSenaryo 8: Token sub Alan─▒ SHA-256 Hash'tir[0m
+  [96mÔä╣  payload.sub: 81b637d8fcd2c6da6359...[0m
+  [96mÔä╣  SHA256(bob): 81b637d8fcd2c6da6359...[0m
+  [92mÔ£à Payload'daki sub = SHA-256(user_id) ÔÇö plain metin DE─Ş─░L[0m
+  [96mÔä╣  Bob'un kimli─şi yaln─▒zca hash olarak saklan─▒yor[0m
+
+  [1mSenaryo 9: Replay Guard Blacklist Temizleme[0m
+  [96mÔä╣  ├ûncesi ÔÇö toplam: 0, expired pending: 0[0m
+  [96mÔä╣  Sonras─▒ ÔÇö toplam: 1[0m
+  [92mÔ£à S├╝resi dolmu┼ş JTI'lar bellekten temizlendi[0m
+  [96mÔä╣  Lazy cleanup ├ğal─▒┼ş─▒yor[0m
+
+  [1mSenaryo 10: Kullan─▒mdan Sonra Yeni Token ├£retilebilir[0m
+  [96mÔä╣  ─░lk token kullan─▒ld─▒ ve blacklist'e eklendi[0m
+  [96mÔä╣  ─░kinci token do─şrulama: SUCCESS[0m
+  [92mÔ£à ─░kinci token ba─ş─▒ms─▒z olarak ge├ğerli[0m
+  [96mÔä╣  Her token kendi JTI'si ile ba─ş─▒ms─▒z ├ğal─▒┼ş─▒r[0m
+
+[1m[94mÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ[0m
+[1m  ÔÜö´©Å  SALDIRI / HATA SENARYOLARI (4 Senaryo)[0m
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+  [1mSald─▒r─▒ 1: Replay Attack ÔÇö Ayn─▒ Token 2 Kez[0m
+  [96mÔä╣  1. kullan─▒m ÔåÆ SUCCESS[0m
+  [96mÔä╣  2. kullan─▒m ÔåÆ REPLAY_ATTACK[0m
+  [93mÔÜá  Sald─▒r─▒ mesaj─▒: Replay Attack: Ayn─▒ token ikinci kez kullan─▒lmaya ├ğal─▒┼ş─▒ld─▒[0m
+  [92mÔ£à REPLAY ATTACK: ─░lk kullan─▒m ge├ğerli, ikinci kullan─▒m reddedildi[0m
+  [96mÔä╣  JTI blacklist replay sald─▒r─▒s─▒n─▒ engelledi Ô£ô[0m
+
+  [1mSald─▒r─▒ 2: S├╝resi Dolmu┼ş Token Kullan─▒m Giri┼şimi[0m
+  [96mÔä╣  1 saniye TTL ile token ├╝retildi[0m
+  [96mÔä╣  2 saniye bekleniyor...[0m
+  [96mÔä╣  Do─şrulama sonucu: TOKEN_EXPIRED[0m
+  [93mÔÜá  Token 1 saniye ├Ânce sona erdi[0m
+  [92mÔ£à EXPIRED TOKEN: S├╝resi dolmu┼ş token reddedildi[0m
+  [96mÔä╣  Zaman s─▒n─▒rl─▒ token s├╝resi dolduktan sonra ge├ğersiz Ô£ô[0m
+
+  [1mSald─▒r─▒ 3: Token Manip├╝lasyon ÔÇö ─░mza De─şi┼ştirme[0m
+  [96mÔä╣  Son 4 karakter de─şi┼ştirilmi┼ş ÔåÆ INVALID_SIGNATURE[0m
+  [96mÔä╣  Payload manip├╝le edilmi┼ş ÔåÆ INVALID_SIGNATURE[0m
+  [92mÔ£à TAMPERED TOKEN: Her iki manip├╝lasyon da tespit edildi[0m
+  [96mÔä╣  HMAC-SHA256 manip├╝lasyonu tespit etti Ô£ô[0m
+
+  [1mSald─▒r─▒ 4: Brute-Force ÔÇö Sahte Token Denemeleri[0m
+  [96mÔä╣  Sahte token 1: notavalidtoken... ÔåÆ INVALID_FORMAT Ô£ô Reddedildi[0m
+  [96mÔä╣  Sahte token 2: eyJhbGciOiJITUFDLVNIQTI1NiJ9.e... ÔåÆ INVALID_FORMAT Ô£ô Reddedildi[0m
+  [96mÔä╣  Sahte token 3: eyJhbGciOiJITUFDLVNIQTI1NiIsIn... ÔåÆ INVALID_SIGNATURE Ô£ô Reddedildi[0m
+  [96mÔä╣  Sahte token 4: eyJhbGciOiJITUFDLVNIQTI1NiIsIn... ÔåÆ INVALID_PAYLOAD Ô£ô Reddedildi[0m
+  [92mÔ£à BRUTE-FORCE: T├╝m sahte tokenlar reddedildi[0m
+  [96mÔä╣  4 sahte token denemesinin tamam─▒ engellendi Ô£ô[0m
+
+[1m[94mÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ[0m
+[1m  ­şôè TEST SONU├ç ├ûZET─░[0m
+ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+  Senaryo                                          Sonu├ğ
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+  [92mÔ£à[0m Ge├ğerli token ba┼şar─▒yla do─şruland─▒           [92mGE├çT─░[0m
+  [92mÔ£à[0m Farkl─▒ kullan─▒c─▒lar farkl─▒ token al─▒r        [92mGE├çT─░[0m
+  [92mÔ£à[0m HMAC-SHA256 imzas─▒ manuel hesapla e┼şle┼şiyor  [92mGE├çT─░[0m
+  [92mÔ£à[0m Token sona erme zaman─▒ do─şru hesapland─▒      [92mGE├çT─░[0m
+  [92mÔ£à[0m 10 ayr─▒ token i├ğin 10 benzersiz JTI ├╝retildi [92mGE├çT─░[0m
+  [92mÔ£à[0m Alice ve Diana e┼ş zamanl─▒ olarak do─şruland─▒  [92mGE├çT─░[0m
+  [92mÔ£à[0m Token i├ğinde plain-text kullan─▒c─▒ bilgisi YO [92mGE├çT─░[0m
+  [92mÔ£à[0m Payload'daki sub = SHA-256(user_id) ÔÇö plain  [92mGE├çT─░[0m
+  [92mÔ£à[0m S├╝resi dolmu┼ş JTI'lar bellekten temizlendi   [92mGE├çT─░[0m
+  [92mÔ£à[0m ─░kinci token ba─ş─▒ms─▒z olarak ge├ğerli         [92mGE├çT─░[0m
+  [92mÔ£à[0m REPLAY ATTACK: ─░lk kullan─▒m ge├ğerli, ikinci  [92mGE├çT─░[0m
+  [92mÔ£à[0m EXPIRED TOKEN: S├╝resi dolmu┼ş token reddedild [92mGE├çT─░[0m
+  [92mÔ£à[0m TAMPERED TOKEN: Her iki manip├╝lasyon da tesp [92mGE├çT─░[0m
+  [92mÔ£à[0m BRUTE-FORCE: T├╝m sahte tokenlar reddedildi   [92mGE├çT─░[0m
+
+  ÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇÔöÇ
+
+  [1mToplam: 14 senaryo[0m
+  [92mÔ£à Ge├ğti:  14[0m
+  Ba┼şar─▒:  %100
+
+  [1m[92m­şÅå T├£M TEST SENARYOLARI BA┼ŞARILI![0m
+

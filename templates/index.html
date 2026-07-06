@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Güvenli QR Kod ile Kimlik Doğrulama Sistemi — HMAC-SHA256 imzalı token, replay attack önleme, zaman sınırlı QR">
+    <title>SecureQR Auth — Güvenli QR Kimlik Doğrulama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ===== BACKGROUND PARTICLES ===== -->
+<div class="bg-particles">
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+    <div class="header-inner">
+        <div class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="3" height="3" rx="0.5"/>
+                    <rect x="18" y="14" width="3" height="3" rx="0.5"/>
+                    <rect x="14" y="18" width="3" height="3" rx="0.5"/>
+                    <rect x="18" y="18" width="3" height="3" rx="0.5"/>
+                </svg>
+            </div>
+            <div>
+                <span class="logo-text">SecureQR Auth</span>
+                <span class="logo-sub">Data Security Projesi — Konu 9</span>
+            </div>
+        </div>
+        <div class="header-badges">
+            <span class="badge badge-green">HMAC-SHA256</span>
+            <span class="badge badge-blue">Replay Guard</span>
+            <span class="badge badge-purple">TTL Token</span>
+            <div class="server-status" id="serverStatus">
+                <span class="status-dot"></span>
+                <span>Sunucu Aktif</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ===== SECURITY INFO BANNER ===== -->
+<div class="security-banner">
+    <div class="security-banner-inner">
+        <div class="sec-item">
+            <span class="sec-icon">🔐</span>
+            <div><strong>HMAC-SHA256</strong><br><small>Token İmzalama</small></div>
+        </div>
+        <div class="sec-divider"></div>
+        <div class="sec-item">
+            <span class="sec-icon">#</span>
+            <div><strong>SHA-256</strong><br><small>Kullanıcı Hashleme</small></div>
+        </div>
+        <div class="sec-divider"></div>
+        <div class="sec-item">
+            <span class="sec-icon">⏱️</span>
+            <div><strong>120sn TTL</strong><br><small>Zaman Sınırlı QR</small></div>
+        </div>
+        <div class="sec-divider"></div>
+        <div class="sec-item">
+            <span class="sec-icon">🛡️</span>
+            <div><strong>JTI Blacklist</strong><br><small>Replay Attack Önleme</small></div>
+        </div>
+        <div class="sec-divider"></div>
+        <div class="sec-item">
+            <span class="sec-icon">🚫</span>
+            <div><strong>Sıfır Plain-Text</strong><br><small>QR'da Açık Veri Yok</small></div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main">
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab active" data-tab="generate" id="tab-generate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg>
+            QR Üret
+        </button>
+        <button class="tab" data-tab="verify" id="tab-verify">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Doğrula
+        </button>
+        <button class="tab" data-tab="scenarios" id="tab-scenarios">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Test Senaryoları
+        </button>
+        <button class="tab" data-tab="log" id="tab-log">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6M3 21h18M3 10.5a2.5 2.5 0 015 0v1a2.5 2.5 0 01-5 0v-1z"/></svg>
+            Audit Log
+        </button>
+        <button class="tab" data-tab="analyze" id="tab-analyze">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+            Token Analiz
+        </button>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB: QR ÜRET -->
+    <!-- ========================================================= -->
+    <div class="tab-content active" id="panel-generate">
+        <div class="two-col">
+            <!-- Sol: Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🔐 QR Kod Üret</h2>
+                    <p>Güvenli, imzalanmış token ile QR oluştur</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="userId">Kullanıcı Seç</label>
+                    <select id="userId" class="select">
+                        <option value="">-- Yükleniyor --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="ttlRange">
+                        Token Geçerlilik Süresi: <strong id="ttlDisplay">120</strong> saniye
+                    </label>
+                    <input type="range" id="ttlRange" min="10" max="300" value="120" class="range-input">
+                    <div class="range-labels">
+                        <span>10sn</span>
+                        <span>5dk</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="generateBtn" onclick="generateQR()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><rect x="18" y="14" width="3" height="3"/><rect x="14" y="18" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/></svg>
+                    Güvenli QR Üret
+                </button>
+
+                <!-- Güvenlik notu -->
+                <div class="security-note">
+                    <div class="note-icon">🔒</div>
+                    <div>
+                        <strong>Güvenlik Garantileri:</strong>
+                        <ul>
+                            <li>QR içinde kullanıcı adı/email <strong>YOK</strong></li>
+                            <li>Token SHA-256 hashed user_id içerir</li>
+                            <li>HMAC-SHA256 ile imzalanmış</li>
+                            <li>Her token benzersiz UUID (JTI)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ: QR Görseli -->
+            <div class="card" id="qrResultCard" style="display:none">
+                <div class="card-header">
+                    <h2>📱 Üretilen QR Kod</h2>
+                    <p id="qrUserInfo">—</p>
+                </div>
+
+                <div class="qr-container">
+                    <img id="qrImage" src="" alt="QR Kod" class="qr-image">
+                    <div class="qr-countdown-wrap">
+                        <div class="qr-countdown" id="qrCountdown">
+                            <span class="countdown-label">Sona eriyor:</span>
+                            <span class="countdown-timer" id="countdownTimer">120</span>
+                            <span class="countdown-label">saniye</span>
+                        </div>
+                        <div class="countdown-bar-wrap"><div class="countdown-bar" id="countdownBar"></div></div>
+                    </div>
+                </div>
+
+                <div class="token-display">
+                    <div class="token-label">
+                        <span>Token (QR içeriği)</span>
+                        <button class="copy-btn" onclick="copyToken()" id="copyTokenBtn" title="Kopyala">📋</button>
+                    </div>
+                    <code class="token-code" id="tokenDisplay">—</code>
+                </div>
+
+                <div class="token-meta" id="tokenMeta"></div>
+
+                <div class="card-actions">
+                    <button class="btn btn-secondary" onclick="sendToVerify()">
+                        ✔ Doğrulama Sekmesine Gönder
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB: DOĞRULA -->
+    <!-- ========================================================= -->
+    <div class="tab-content" id="panel-verify">
+        <div class="two-col">
+            <!-- Sol: Giriş -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>✔ Token Doğrula</h2>
+                    <p>4 güvenlik katmanından geçirir</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="verifyToken">Token Gir</label>
+                    <textarea id="verifyToken" class="textarea" rows="4" placeholder="header.payload.signature formatında token yapıştır..."></textarea>
+                </div>
+
+                <button class="btn btn-primary" onclick="verifyToken()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Doğrula
+                </button>
+
+                <!-- 4 Katman Açıklaması -->
+                <div class="security-note" style="margin-top:1.5rem">
+                    <div class="note-icon">🔍</div>
+                    <div>
+                        <strong>4 Güvenlik Katmanı:</strong>
+                        <ol style="margin:0.5rem 0 0 1.2rem; line-height:1.8">
+                            <li>Yapı kontrolü (format)</li>
+                            <li>HMAC-SHA256 imza doğrulama</li>
+                            <li>Zaman aşımı kontrolü (TTL)</li>
+                            <li>Replay Attack kontrolü (JTI)</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ: Sonuç -->
+            <div class="card" id="verifyResultCard" style="display:none">
+                <div class="card-header">
+                    <h2>Doğrulama Sonucu</h2>
+                </div>
+
+                <div class="verify-result" id="verifyResult">
+                    <!-- JS ile doldurulur -->
+                </div>
+
+                <div class="verify-details" id="verifyDetails">
+                    <!-- JS ile doldurulur -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB: TEST SENARYOLARI -->
+    <!-- ========================================================= -->
+    <div class="tab-content" id="panel-scenarios">
+        <h2 class="section-title">🧪 Test Senaryoları</h2>
+        <p class="section-desc">Her butona basarak senaryoyu otomatik çalıştır. Sonuç anlık gösterilir.</p>
+
+        <div class="scenarios-grid">
+            <!-- Normal Senaryolar -->
+            <div class="scenario-group">
+                <h3 class="group-title">✅ Normal Test Senaryoları (10 Senaryo)</h3>
+                <div class="scenario-list" id="normalScenarios">
+                    <!-- JS ile doldurulur -->
+                </div>
+            </div>
+
+            <!-- Saldırı Senaryoları -->
+            <div class="scenario-group">
+                <h3 class="group-title attack-title">⚔️ Saldırı / Hata Senaryoları (4 Senaryo)</h3>
+                <div class="scenario-list" id="attackScenarios">
+                    <!-- JS ile doldurulur -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tüm Senaryoları Çalıştır -->
+        <div class="run-all-wrap">
+            <button class="btn btn-primary btn-large" onclick="runAllScenarios()">
+                ▶ Tüm Senaryoları Çalıştır
+            </button>
+            <div class="all-result" id="allResult" style="display:none"></div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB: AUDİT LOG -->
+    <!-- ========================================================= -->
+    <div class="tab-content" id="panel-log">
+        <div class="log-header">
+            <h2 class="section-title">📋 Güvenlik Audit Log</h2>
+            <div class="log-actions">
+                <button class="btn btn-secondary btn-sm" onclick="refreshLog()">🔄 Yenile</button>
+                <button class="btn btn-danger btn-sm" onclick="clearLog()">🗑 Temizle</button>
+            </div>
+        </div>
+        <div class="log-container" id="logContainer">
+            <div class="log-empty">Henüz kayıt yok. QR üretin veya doğrulayın.</div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB: TOKEN ANALİZ -->
+    <!-- ========================================================= -->
+    <div class="tab-content" id="panel-analyze">
+        <div class="two-col">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🔬 Token Yapısı Analizi</h2>
+                    <p>QR'da plain-text olmadığını kanıtla</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="analyzeToken">Token Gir</label>
+                    <textarea id="analyzeToken" class="textarea" rows="4" placeholder="Analiz edilecek token..."></textarea>
+                </div>
+
+                <button class="btn btn-primary" onclick="analyzeToken()">
+                    🔍 Analiz Et
+                </button>
+
+                <div class="security-note" style="margin-top:1.5rem">
+                    <div class="note-icon">📖</div>
+                    <div>
+                        <strong>Token Formatı:</strong>
+                        <code class="inline-code">BASE64URL(header) . BASE64URL(payload) . HMAC_SIG</code>
+                        <br><br>
+                        <strong>Payload İçeriği:</strong>
+                        <code class="inline-code">sub: SHA256(user_id), jti: uuid4, iat, exp</code>
+                        <br><small>→ Plain-text kullanıcı adı <strong>asla</strong> yer almaz</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="analyzeResultCard" style="display:none">
+                <div class="card-header">
+                    <h2>📊 Analiz Sonucu</h2>
+                </div>
+                <div id="analyzeResult"></div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ===== TOAST NOTIFICATION ===== -->
+<div id="toast" class="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
